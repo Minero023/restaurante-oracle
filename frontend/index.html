@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Restaurante Oracle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="topbar" class="hidden">
+    <div>
+      <strong>Restaurante Oracle</strong>
+      <span id="userInfo" class="badge"></span>
+    </div>
+    <nav id="navButtons"></nav>
+    <button class="danger" onclick="logout()">Salir</button>
+  </header>
+
+  <main>
+    <!-- LOGIN / REGISTRO -->
+    <section id="sec-auth" class="panel" style="max-width:440px;margin:40px auto;">
+      <h2 id="authTitle">Iniciar Sesión</h2>
+      <div id="loginBox">
+        <input id="logUser" placeholder="Correo o Cédula">
+        <input id="logPass" type="password" placeholder="Contraseña">
+        <button style="width:100%" onclick="login()">Entrar</button>
+        <p style="text-align:center"><a href="#" style="color:#818cf8" onclick="toggleAuth(true)">¿No tienes cuenta? Regístrate</a></p>
+      </div>
+      <div id="regBox" class="hidden">
+        <input id="regCedula" placeholder="Cédula">
+        <input id="regNombre" placeholder="Nombre completo">
+        <input id="regCorreo" type="email" placeholder="Correo">
+        <input id="regPass" type="password" placeholder="Contraseña">
+        <button style="width:100%" onclick="registrar()">Crear cuenta (Cliente)</button>
+        <p style="text-align:center"><a href="#" style="color:#818cf8" onclick="toggleAuth(false)">Volver al login</a></p>
+      </div>
+    </section>
+
+    <!-- TIENDA -->
+    <section id="sec-tienda" class="hidden">
+      <div class="panel">
+        <div class="row">
+          <h2 id="tiendaTitle">Categorías de Productos</h2>
+          <button id="btnVolverCat" class="sec hidden" style="flex:0" onclick="cargarCategorias()">← Volver a Productos</button>
+        </div>
+        <div id="tiendaGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <!-- CARRITO -->
+    <section id="sec-carrito" class="hidden panel">
+      <h2>Mi Carrito</h2>
+      <div id="carritoLista"></div>
+      <h3 id="carritoTotal"></h3>
+      <div class="row">
+        <button class="ok" onclick="comprarNormal()">Comprar y Generar Factura</button>
+        <button onclick="iniciarDivision()">Dividir Factura</button>
+        <button class="danger" onclick="vaciarCarrito()">Vaciar Carrito</button>
+      </div>
+    </section>
+
+    <!-- DIVIDIR FACTURA -->
+    <section id="sec-dividir" class="hidden panel">
+      <h2>Dividir Factura</h2>
+      <p id="divTurnoInfo" class="badge"></p>
+      <div id="divClienteNuevoBox" class="panel hidden">
+        <h4>Identificar siguiente cliente</h4>
+        <div class="row">
+          <input id="divCedula" placeholder="Cédula del cliente">
+          <button style="flex:0" onclick="buscarCedulaDivision()">Buscar Cédula</button>
+        </div>
+        <div id="divPassBox" class="hidden">
+          <p id="divSaludoExiste"></p>
+          <div class="row">
+            <input id="divPass" type="password" placeholder="¿Cuál es tu contraseña?">
+            <button style="flex:0" onclick="validarPassDivision()">Validar</button>
+          </div>
+        </div>
+        <div id="divRegBox" class="hidden">
+          <p>Cliente no registrado. Completa sus datos:</p>
+          <div class="row">
+            <input id="divRegNombre" placeholder="Nombre">
+            <input id="divRegCorreo" placeholder="Correo">
+            <input id="divRegPass" type="password" placeholder="Contraseña">
+            <button style="flex:0" onclick="registrarEnDivision()">Registrar y Seleccionar</button>
+          </div>
+        </div>
+      </div>
+      <div id="divItemsLista"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="ok" onclick="confirmarParteDivision()">Confirmar seleccionados para este cliente</button>
+        <button class="danger" onclick="cancelarDivision()">Cancelar pedido (Volver al Carrito)</button>
+      </div>
+    </section>
+
+    <!-- MI HISTORIAL -->
+    <section id="sec-historial" class="hidden panel">
+      <h2>Mi Historial de Compras</h2>
+      <table>
+        <thead><tr><th># Factura</th><th>Fecha</th><th>Subtotal</th><th>Desc.</th><th>IVA</th><th>Total</th><th>Grupo</th></tr></thead>
+        <tbody id="tblHistorial"></tbody>
+      </table>
+    </section>
+
+    <!-- GESTIÓN CATÁLOGO (GERENTE / EMPLEADO) -->
+    <section id="sec-gestion" class="hidden">
+      <div id="boxCrearProd" class="panel">
+        <h3>Agregar Producto (Categoría) — Solo Gerente</h3>
+        <div class="row">
+          <input id="newProdNom" placeholder="Nombre (ej. Salchipapas)">
+          <input id="newProdDesc" placeholder="Descripción">
+          <input id="newProdIva" type="number" value="15" placeholder="IVA %">
+          <button style="flex:0" onclick="crearProducto()">Agregar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>IVA y Descuentos por Producto (Categoría)</h3>
+        <table>
+          <thead><tr><th>Producto</th><th>IVA %</th><th>Descuento %</th><th>Desc. Activo</th><th>Acciones</th></tr></thead>
+          <tbody id="tblProductosAdmin"></tbody>
+        </table>
+      </div>
+
+      <div id="boxCrearSub" class="panel">
+        <h3>Agregar Subproducto a una Categoría — Solo Gerente</h3>
+        <div class="row">
+          <select id="newSubProd"></select>
+          <input id="newSubNom" placeholder="Nombre subproducto">
+          <input id="newSubPrecio" type="number" step="0.01" placeholder="Precio sin IVA">
+          <input id="newSubCosto" type="number" step="0.01" placeholder="Costo unitario">
+          <input id="newSubStock" type="number" placeholder="Stock">
+          <button style="flex:0" onclick="crearSubproducto()">Agregar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Gestión de Subproductos</h3>
+        <table>
+          <thead><tr><th>Categoría</th><th>Nombre</th><th>Precio</th><th>Costo</th><th>Stock</th><th>Acciones</th></tr></thead>
+          <tbody id="tblSubAdmin"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- KARDEX / VENTAS / USUARIOS / REPORTE -->
+    <section id="sec-admin-consultas" class="hidden panel">
+      <h2 id="consultaTitle"></h2>
+      <div class="row" id="barraBusqueda">
+        <select id="busqTipo">
+          <option value="TODOS">Mostrar Todos</option>
+          <option value="ROL">Buscar por Rol</option>
+          <option value="NOMBRE">Buscar por Nombre</option>
+          <option value="CEDULA">Buscar por Cédula</option>
+        </select>
+        <input id="busqValor" placeholder="Escribe el valor a buscar...">
+        <button style="flex:0" onclick="ejecutarConsultaActual()">Buscar</button>
+      </div>
+      <div id="consultaContenido"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
