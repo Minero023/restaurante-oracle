@@ -1,6 +1,5 @@
 // Cambia esta URL por tu túnel de Cloudflare cuando subas a Vercel
-const API_URL = 'https://arrived-intent-stay-toll.trycloudflare.com/api';
-
+const API_URL = 'https://conflict-notification-turner-roof.trycloudflare.com/api';
 let usuario = null;
 let carrito = [];
 let consultaActual = '';
